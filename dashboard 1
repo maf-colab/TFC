@@ -1,0 +1,311 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Shield, 
+  Moon, 
+  Sun, 
+  Camera, 
+  ClipboardCheck, 
+  BarChart3, 
+  TrendingUp, 
+  AlertTriangle, 
+  CheckCircle2, 
+  ChevronRight, 
+  LayoutDashboard, 
+  Waves, 
+  FileText,
+  HelpCircle,
+  Menu,
+  X
+} from 'lucide-react';
+import { 
+  LineChart, 
+  Line, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer, 
+  AreaChart, 
+  Area,
+  PieChart, 
+  Pie, 
+  Cell 
+} from 'recharts';
+
+// --- MOCK DATA ---
+const DIMENSIONS = [
+  { id: 'd1', name: 'Protection & Habitat', weight: 30, score: 65, color: '#3b82f6', icon: Waves },
+  { id: 'd2', name: 'Ops & Infrastructure', weight: 20, score: 85, color: '#10b981', icon: Shield },
+  { id: 'd3', name: 'Guest Experience', weight: 15, score: 40, color: '#f59e0b', icon: Camera },
+  { id: 'd4', name: 'Community Engagement', weight: 15, score: 20, color: '#8b5cf6', icon: ClipboardCheck },
+  { id: 'd5', name: 'Monitoring & Data', weight: 10, score: 90, color: '#ec4899', icon: BarChart3 },
+  { id: 'd6', name: 'Governance', weight: 10, score: 100, color: '#06b6d4', icon: FileText },
+];
+
+const TREND_DATA = [
+  { month: 'Jan', score: 45, nests: 12 },
+  { month: 'Feb', score: 48, nests: 15 },
+  { month: 'Mar', score: 55, nests: 28 },
+  { month: 'Apr', score: 62, nests: 45 },
+  { month: 'May', score: 71, nests: 82 },
+  { month: 'Jun', score: 74, nests: 95 },
+];
+
+const ALERTS = [
+  { id: 1, type: 'critical', title: 'Light Leak Detected', location: 'Beach Wing B', time: '2h ago' },
+  { id: 2, type: 'warning', title: 'Furniture Log Missing', location: 'West Terrace', time: '5h ago' },
+];
+
+// --- COMPONENTS ---
+
+const Card = ({ children, className = "" }) => (
+  <div className={`bg-slate-900/50 border border-slate-800 rounded-2xl p-6 backdrop-blur-sm ${className}`}>
+    {children}
+  </div>
+);
+
+const Badge = ({ children, type = "default" }) => {
+  const styles = {
+    critical: "bg-red-500/10 text-red-500 border-red-500/20",
+    warning: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+    success: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+    default: "bg-slate-500/10 text-slate-400 border-slate-500/20"
+  };
+  return (
+    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${styles[type]}`}>
+      {children}
+    </span>
+  );
+};
+
+const Navigation = ({ activeTab, setActiveTab }) => (
+  <nav className="fixed left-0 top-0 h-full w-20 bg-slate-950 border-r border-slate-800 flex flex-col items-center py-8 z-50">
+    <div className="mb-12 text-blue-500">
+      <Shield size={32} fill="currentColor" fillOpacity={0.2} />
+    </div>
+    <div className="flex flex-col gap-8 flex-1">
+      {[
+        { id: 'dash', icon: LayoutDashboard },
+        { id: 'audit', icon: ClipboardCheck },
+        { id: 'data', icon: BarChart3 },
+        { id: 'reports', icon: FileText }
+      ].map((item) => (
+        <button 
+          key={item.id}
+          onClick={() => setActiveTab(item.id)}
+          className={`p-3 rounded-xl transition-all ${activeTab === item.id ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-slate-500 hover:text-slate-300'}`}
+        >
+          <item.icon size={24} />
+        </button>
+      ))}
+    </div>
+    <div className="mt-auto text-slate-500 cursor-pointer hover:text-white">
+      <HelpCircle size={24} />
+    </div>
+  </nav>
+);
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('dash');
+  const [isNightMode, setIsNightMode] = useState(true);
+  
+  const totalScore = useMemo(() => {
+    return Math.round(DIMENSIONS.reduce((acc, dim) => acc + (dim.score * (dim.weight / 100)), 0));
+  }, []);
+
+  const getTier = (score) => {
+    if (score >= 85) return { name: 'Leadership', color: 'text-emerald-400', badge: 'success' };
+    if (score >= 60) return { name: 'Advanced', color: 'text-blue-400', badge: 'default' };
+    return { name: 'Verified', color: 'text-slate-400', badge: 'default' };
+  };
+
+  const tier = getTier(totalScore);
+
+  return (
+    <div className={`min-h-screen ${isNightMode ? 'bg-slate-950 text-white' : 'bg-slate-50 text-slate-900'} transition-colors duration-500 flex font-sans`}>
+      <Navigation activeTab={activeTab} setActiveTab={setActiveTab} />
+      
+      <main className="ml-20 flex-1 p-8 overflow-y-auto">
+        {/* Header */}
+        <header className="flex justify-between items-end mb-10">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-slate-500 uppercase tracking-widest text-xs font-bold">Certification Portal</span>
+              <div className="w-1 h-1 rounded-full bg-slate-700"></div>
+              <span className="text-blue-500 text-xs font-bold">Resort ID: TFC-0042</span>
+            </div>
+            <h1 className="text-4xl font-extrabold tracking-tight">The Azure Grand Resort</h1>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={() => setIsNightMode(!isNightMode)}
+              className="flex items-center gap-2 px-4 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm font-semibold hover:border-blue-500 transition-colors"
+            >
+              {isNightMode ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} className="text-blue-400" />}
+              {isNightMode ? "Day Mode" : "Night Mode"}
+            </button>
+            <button className="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-bold shadow-lg shadow-blue-600/20">
+              Start Audit
+            </button>
+          </div>
+        </header>
+
+        {/* Dashboard Grid */}
+        <div className="grid grid-cols-12 gap-6">
+          
+          {/* Main Score & Tier */}
+          <Card className="col-span-12 lg:col-span-4 flex flex-col justify-between overflow-hidden relative group">
+            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
+              <Shield size={120} className="text-blue-500" />
+            </div>
+            
+            <div>
+              <div className="flex justify-between items-start mb-6">
+                <h3 className="text-slate-400 font-bold uppercase text-xs tracking-wider">Overall TFC Index</h3>
+                <Badge type={tier.badge}>Tier: {tier.name}</Badge>
+              </div>
+              <div className="flex items-baseline gap-2 mb-2">
+                <span className="text-7xl font-black text-white">{totalScore}</span>
+                <span className="text-slate-500 text-xl">/ 100</span>
+              </div>
+              <p className="text-slate-400 text-sm max-w-[200px]">
+                You are <span className="text-blue-400 font-bold">14 points</span> away from Leadership status.
+              </p>
+            </div>
+
+            <div className="mt-8 space-y-4">
+               <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-blue-600 to-emerald-400 rounded-full" 
+                    style={{ width: `${totalScore}%` }}
+                  />
+               </div>
+               <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase">
+                 <span>Baseline</span>
+                 <span>Verified</span>
+                 <span>Advanced</span>
+                 <span>Leader</span>
+               </div>
+            </div>
+          </Card>
+
+          {/* Activity Chart */}
+          <Card className="col-span-12 lg:col-span-8">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="font-bold text-lg">Performance vs. Ecological Activity</h3>
+              <div className="flex gap-4">
+                <div className="flex items-center gap-2 text-xs">
+                  <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                  <span className="text-slate-400">TFC Score</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs">
+                  <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
+                  <span className="text-slate-400">Active Nests</span>
+                </div>
+              </div>
+            </div>
+            <div className="h-[250px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={TREND_DATA}>
+                  <defs>
+                    <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                  <XAxis dataKey="month" stroke="#475569" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke="#475569" fontSize={12} tickLine={false} axisLine={false} />
+                  <Tooltip 
+                    contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '8px' }}
+                    itemStyle={{ color: '#fff' }}
+                  />
+                  <Area type="monotone" dataKey="score" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorScore)" />
+                  <Area type="monotone" dataKey="nests" stroke="#10b981" strokeWidth={3} fillOpacity={0} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          {/* Dimension Breakdown */}
+          <div className="col-span-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+            {DIMENSIONS.map((dim) => (
+              <Card key={dim.id} className="p-4 flex flex-col items-center text-center hover:border-slate-700 transition-all cursor-pointer">
+                <div className="p-3 rounded-2xl bg-slate-950 mb-4 text-blue-400">
+                  <dim.icon size={24} />
+                </div>
+                <h4 className="text-[10px] uppercase font-black text-slate-500 tracking-tighter mb-1">{dim.name}</h4>
+                <div className="text-2xl font-bold">{dim.score}%</div>
+                <div className="w-full mt-4 h-1 bg-slate-800 rounded-full">
+                  <div className="h-full rounded-full" style={{ width: `${dim.score}%`, backgroundColor: dim.color }} />
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          {/* Alerts & Critical Issues */}
+          <Card className="col-span-12 lg:col-span-6">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="font-bold text-lg flex items-center gap-2">
+                <AlertTriangle className="text-amber-500" size={20} />
+                Compliance Sentinel
+              </h3>
+              <button className="text-xs text-blue-500 font-bold hover:underline">View All Tasks</button>
+            </div>
+            <div className="space-y-4">
+              {ALERTS.map((alert) => (
+                <div key={alert.id} className="flex items-center gap-4 p-4 rounded-xl bg-slate-950/50 border border-slate-800 hover:border-red-500/50 transition-colors group">
+                  <div className={`p-2 rounded-lg ${alert.type === 'critical' ? 'bg-red-500/10 text-red-500' : 'bg-amber-500/10 text-amber-500'}`}>
+                    <AlertTriangle size={20} />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-bold text-sm">{alert.title}</h4>
+                    <p className="text-xs text-slate-500">{alert.location} • {alert.time}</p>
+                  </div>
+                  <button className="p-2 rounded-lg bg-slate-800 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              ))}
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-950/50 border border-slate-800">
+                <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-500">
+                  <CheckCircle2 size={20} />
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-bold text-sm">Beach Clean Log Complete</h4>
+                  <p className="text-xs text-slate-500">Main Beach • Completed by Sarah M.</p>
+                </div>
+                <Badge type="success">Done</Badge>
+              </div>
+            </div>
+          </Card>
+
+          {/* Commercial CTA / Upgrade */}
+          <Card className="col-span-12 lg:col-span-6 bg-gradient-to-br from-blue-600 to-indigo-900 border-none relative overflow-hidden">
+            <div className="absolute -bottom-10 -right-10 opacity-20 rotate-12">
+              <Waves size={240} strokeWidth={1} />
+            </div>
+            <div className="relative z-10">
+              <h3 className="text-2xl font-black mb-2">Unlock "Leadership" Tier</h3>
+              <p className="text-blue-100 text-sm mb-6 max-w-sm">
+                Get priority search ranking on OTAs and access the "Nature-Positive" asset library for your next marketing campaign.
+              </p>
+              <div className="flex gap-4">
+                <button className="px-6 py-3 bg-white text-blue-900 font-black rounded-xl text-sm hover:bg-blue-50 transition-colors">
+                  View Roadmap
+                </button>
+                <button className="px-6 py-3 bg-blue-900/30 text-white font-black rounded-xl text-sm border border-blue-400/30 hover:bg-blue-900/50 transition-colors">
+                  Contact Specialist
+                </button>
+              </div>
+            </div>
+          </Card>
+
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default App;
